@@ -1,0 +1,6 @@
+# Household Tracker: public source
+Build for arbitrary households. Only fictional fixtures, paths relative to a supplied config directory and disabled delivery in config.example/. Never import private configuration, identifiers, transcripts, secrets, logs or databases. Review staged files and history before publication. No commit, push or publication without separate approval. Legacy files outside the new tracker are unreviewed and must not be staged or deployed.
+
+Read docs/plans/foundation.md first. Run `python3 -m unittest discover -s checks` with PyYAML installed. Add a failing synthetic regression before changing behavior. Update examples, schema and private migration guidance together; never test writes on live data.
+
+YAML owns schedules. Keep IDs stable; serialize edits and replace atomically. SQLite under data/ owns per-cycle completions and delivery attempts only. No Git, backup jobs or credentials in application logic. Never infer identity from text. Equal member access; technical alerts to admin only. Confirm ambiguous dates and occurrence vs series. Scheduled payments count, promises do not. First completion wins; no peer alerts or snooze. Consolidate per recipient/window, recheck before sending, never blindly retry uncertain sends. Require explicit approval and end-to-end verification before activation.

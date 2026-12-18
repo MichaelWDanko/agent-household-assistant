@@ -1,0 +1,36 @@
+# Local configuration, credentials, and recipient identifiers
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*secret*
+*token*
+*credential*
+*routes*.json
+*recipient*.json
+
+# Household records, statements, backups, and runtime data
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.db
+*.db-*
+*.pdf
+*.log
+*.bak
+*.backup
+backups/
+data/
+state/
+logs/
+
+# Local tooling and platform artifacts
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage

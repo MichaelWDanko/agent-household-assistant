@@ -1,0 +1,12 @@
+obligations:
+  - id: dues
+    name: Club dues
+    type: bill
+    start: 2027-01-30
+    repeat: monthly
+    exceptions: {2027-02-28: 2027-03-02}
+  - id: class
+    name: Register for pottery
+    type: task
+    start: 2027-03-10
+    repeat: once

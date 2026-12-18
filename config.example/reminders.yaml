@@ -1,0 +1,5 @@
+advance_days: [7, 3]
+escalation_days: 2
+morning: "08:30"
+evening: "18:00"
+consolidate: true
