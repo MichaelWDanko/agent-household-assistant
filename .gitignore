@@ -28,6 +28,9 @@ logs/
 
 # Local tooling and platform artifacts
 .DS_Store
+.schedule.lock
+.schedule-*/
+pilot.yaml
 __pycache__/
 *.py[cod]
 .venv/
