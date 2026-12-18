@@ -1,6 +1,7 @@
 """Read-only household calendar. No database, network or delivery."""
 import argparse
 import calendar
+import math
 from datetime import date, timedelta
 import json
 from pathlib import Path
@@ -25,37 +26,69 @@ def matches(item, day):
 
 
 def preview(root, start, days):
+    return [(r['due'], r['id']) for r in occurrences(root, start, days)]
+
+
+def validate_fields(item):
+    required = {'id', 'name', 'start', 'type', 'repeat'}
+    optional = {'until', 'amount', 'exceptions', 'month_end'}
+    if not isinstance(item, dict) or not required <= item.keys() or item.keys() - required - optional:
+        raise ValueError('Unknown or missing field')
+    for field in ('name', 'id'):
+        text = item[field]
+        if not isinstance(text, str) or not text.strip() or not text.isprintable():
+            raise ValueError('Invalid label')
+    if item['type'] not in ('bill', 'task') or type(item.get('month_end', False)) is not bool:
+        raise ValueError('Invalid type or month_end')
+    amount = item.get('amount', 0)
+    if type(amount) not in (int, float) or not math.isfinite(amount) or amount < 0:
+        raise ValueError('Invalid amount')
+    if type(item.get('until', date.max)) is not date or not isinstance(item.get('exceptions', {}), dict):
+        raise ValueError('Invalid retirement or exceptions')
+
+
+def definitions(root):
     folder = root / 'obligations'
     files = sorted(folder.glob('*.yaml'))
-    if not files or not 1 <= days <= 3660:
-        raise ValueError('Expected obligations/*.yaml and 1 to 3660 days')
-    end = start + timedelta(days=days)
-    seen = set()
-    rows = []
+    if not files:
+        raise ValueError('Expected obligations/*.yaml')
+    records = {}
     for path in files:
         items = yaml.safe_load(path.read_text())['obligations']
         if not isinstance(items, list):
             raise ValueError('Expected obligations list')
         for item in items:
+            validate_fields(item)
             key = item['id']
-            if key in seen:
+            if key in records:
                 raise ValueError('Duplicate obligation ID')
-            seen.add(key)
             if not isinstance(key, str) or not key.strip() or type(item['start']) is not date:
                 raise ValueError('Expected text ID and unquoted start date')
             if item['repeat'] not in (*MONTHS, 'weekly', 'once'):
                 raise ValueError('Invalid repeat')
             moves = item.get('exceptions', {})
             for original, actual in moves.items():
-                if not matches(item, original):
-                    raise ValueError('Exception must target an occurrence')
-                if start <= actual < end:
-                    rows.append((actual.isoformat(), key))
-            for offset in range(days):
-                day = start + timedelta(days=offset)
-                if day not in moves and matches(item, day):
-                    rows.append((day.isoformat(), key))
-    return sorted(rows)
+                if type(original) is not date or type(actual) is not date or not matches(item, original):
+                    raise ValueError('Invalid exception or original cycle')
+            records[key] = item
+    return records
+
+
+def occurrences(root, start, days):
+    if not 1 <= days <= 3660:
+        raise ValueError('Expected 1 to 3660 days')
+    end = start + timedelta(days=days)
+    rows = []
+    for key, item in definitions(root).items():
+        moves = item.get('exceptions', {})
+        until = item.get('until', date.max)
+        originals = (start + timedelta(days=n) for n in range(days))
+        cycles = [day for day in originals if day not in moves and matches(item, day)]
+        for cycle in cycles + list(moves):
+            due = moves.get(cycle, cycle)
+            if cycle < until and start <= due < end:
+                rows.append(dict(id=key, name=item['name'], cycle=cycle.isoformat(), due=due.isoformat()))
+    return sorted(rows, key=lambda r: (r['due'], r['id'], r['cycle']))
 
 
 if __name__ == '__main__':
