@@ -1,0 +1,17 @@
+name: household-tracker
+version: "0.1.0"
+description: Manage household obligations in an operator-bound Photon direct message.
+python_dependencies:
+  - "PyYAML>=6,<7"
+optional_env:
+  - HOUSEHOLD_ROOT
+provides_tools:
+  - household_outstanding
+  - household_complete
+  - household_reopen
+  - household_add
+  - household_rename
+  - household_move
+  - household_retire
+provides_hooks:
+  - pre_gateway_dispatch
